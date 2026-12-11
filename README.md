@@ -1,6 +1,6 @@
-![DINO.RUN × GMI Cloud](docs/banner.svg)
+<img src="docs/banner.svg" width="100%" alt="DINO.RUN × GMI Cloud">
 
-![Gameplay: Dino runs through a Japanese street, picks up power-ups, and jumps over an obstacle.](docs/gameplay.gif)
+<img src="docs/gameplay.gif" width="100%" alt="Gameplay: Dino runs through a Japanese street, picks up power-ups, and jumps over an obstacle.">
 
 ## Overview
 
