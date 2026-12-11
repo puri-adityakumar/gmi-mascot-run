@@ -185,7 +185,7 @@ export function createMaterialLibrary(
 
   const loader = new THREE.TextureLoader();
   loader.load(
-    '/assets/aistudio/emblem-white_9a00784a.png',
+    `${import.meta.env.BASE_URL}assets/gmi-emblem.png`,
     (loaded) => {
       configureTexture(loaded, maxAniso, true);
       trackTex(loaded);
@@ -195,16 +195,6 @@ export function createMaterialLibrary(
     undefined,
     () => {}
   );
-  loader.load(
-    '/assets/aistudio/emblem-black_bba6d805.png',
-    (loaded) => {
-      configureTexture(loaded, maxAniso, true);
-      trackTex(loaded);
-    },
-    undefined,
-    () => {}
-  );
-
   // Synthesize rich procedural PBR texture sets
   const boneMaps = trackSet(createIvoryBoneMaps(maxAniso));
   const twillMaps = trackSet(createCottonTwillMaps(maxAniso));

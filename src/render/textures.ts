@@ -410,7 +410,7 @@ export function createAsphaltMaps(aniso: number): PbrMapSet {
   aCtx.fillStyle = botGrad;
   aCtx.fillRect(0, w - 48, w, 48);
 
-  // Crisp double-slash lime runner guide markings (referencing 05-side-view-gameplay.png)
+  // Double-slash lime runner guide markings
   aCtx.fillStyle = '#cbe442';
   for (const dx of [64, 320]) {
     aCtx.beginPath();
@@ -448,7 +448,7 @@ export function createAsphaltMaps(aniso: number): PbrMapSet {
   };
 }
 
-/** Mossy cut Japanese stone retaining curb (ishigaki — matching 05-side-view-gameplay.png foreground!) */
+/** Mossy cut Japanese stone retaining curb (ishigaki). */
 export function createMossyStoneMaps(aniso: number): PbrMapSet {
   const w = 512;
   const h = 256;
@@ -1212,7 +1212,7 @@ export function createLabMugTex(aniso: number): THREE.CanvasTexture {
   ctx.textAlign = 'center';
   ctx.fillText('GMI Cloud', 256, 174);
 
-  // Lime /// bottom-right accent slashes (matching 04-electronics-lab.png mug!)
+  // Lime bottom-right accent slashes
   ctx.fillStyle = '#b4d632';
   for (let i = 0; i < 3; i++) {
     const sx = 324 + i * 16;
@@ -1245,7 +1245,7 @@ export function createMonitorScreenTex(aniso: number): THREE.CanvasTexture {
   ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillText('GMI Cloud', 60, 29);
 
-  // Left-side neon-lime slashes + labels (matching 04-electronics-lab.png monitor!)
+  // Left-side neon-lime slashes and labels
   const labels = ['Compute', 'Inference', 'Infrastructure'];
   labels.forEach((lbl, i) => {
     const y = 92 + i * 48;

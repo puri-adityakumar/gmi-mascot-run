@@ -5,8 +5,7 @@ import { MaterialLibrary } from '../materials';
 const L = PHYSICS.CHUNK_LENGTH;
 
 /**
- * Builds one 24-unit Miniature Electronics Lab workbench chunk matching
- * assets/final/04-electronics-lab.png translated cleanly to side-view.
+ * Builds one 24-unit miniature electronics lab workbench chunk.
  */
 export function buildLabChunk(
   mats: MaterialLibrary,
@@ -56,7 +55,7 @@ export function buildLabChunk(
   // 2. OVERSIZED REAL-WORLD LAB HARDWARE PROPS (Z = -2.8..-9.0)
   // =========================================================
   if (variant % 2 === 1) {
-    // 1. Glossy White Porcelain GMI Cloud Coffee Mug (matching 04-electronics-lab.png!)
+    // 1. Glossy white GMI Cloud coffee mug
     const mug = new THREE.Group();
     mug.position.set(-7.4, 0.0, -3.4);
 
@@ -145,7 +144,7 @@ export function buildLabChunk(
     ironStation.add(ironTip);
     chunk.add(ironStation);
 
-    // 4. Towering Angled Flagship Triple-Fan GPU Card (matching 04-electronics-lab.png!)
+    // 4. Angled triple-fan GPU card
     const gpu = new THREE.Group();
     gpu.position.set(3.4, 0.0, -4.4);
     gpu.rotation.y = -0.16;

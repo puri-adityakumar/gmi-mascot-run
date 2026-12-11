@@ -29,7 +29,7 @@ export async function renderScoreCard(summary: RunSummary, artwork: ProfileArtwo
   ctx.fillRect(artX, 24, artWidth, artHeight);
   const photoUrl = artwork ? URL.createObjectURL(artwork.photo) : null;
   const art = new Image();
-  art.src = photoUrl ?? `${import.meta.env.BASE_URL}assets/aistudio/01-mascot-street_9f9252e8.webp`;
+  art.src = photoUrl ?? `${import.meta.env.BASE_URL}assets/mascot-street.webp`;
   try {
     await art.decode();
     const scale = Math.max(artWidth / art.naturalWidth, artHeight / art.naturalHeight);

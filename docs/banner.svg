@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="142" viewBox="0 0 800 142" role="img" aria-labelledby="title">
+  <title id="title">DINO.RUN × GMI Cloud</title>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0v24" fill="none" stroke="#9e91c7" stroke-opacity=".13"/>
+    </pattern>
+    <linearGradient id="bg">
+      <stop stop-color="#111319"/>
+      <stop offset="1" stop-color="#30263e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="142" rx="10" fill="url(#bg)"/>
+  <rect x="1" y="1" width="798" height="140" rx="9" fill="url(#grid)" stroke="#3b3448"/>
+  <path d="M759 12h24v24m-710 94H18v-24" fill="none" stroke="#9584af" stroke-opacity=".65"/>
+  <path fill="#ddea4d" d="M35 41h8v61h-8z"/>
+  <text x="64" y="91" fill="#f6f3ed" font-family="system-ui,sans-serif" font-size="62" font-weight="900" letter-spacing="-2.8">DINO.RUN</text>
+  <path d="m431 63 16 16m0-16-16 16" stroke="#ddea4d" stroke-width="3" stroke-linecap="round"/>
+  <g transform="translate(492 51) scale(10)" fill="#f6f3ed">
+    <rect x="2" width="2" height="1" rx=".16"/>
+    <rect x="1" y="1" width="2" height="1" rx=".16"/>
+    <rect y="1.5" width="2" height="1" rx=".16"/>
+    <rect x="1" y="2" width="2" height="1" rx=".16"/>
+    <rect x="2" y="3" width="2" height="1" rx=".16"/>
+    <rect x="4.15" y="1.5" width="1.85" height=".9" rx=".16"/>
+    <rect x="4.15" y="1.5" width=".95" height="1.7" rx=".16"/>
+  </g>
+  <text x="567" y="81" fill="#f6f3ed" font-family="system-ui,sans-serif" font-size="28" font-weight="750" letter-spacing="1">GMI CLOUD</text>
+</svg>

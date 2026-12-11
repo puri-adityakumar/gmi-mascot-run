@@ -18,7 +18,7 @@ interface HudOverlayProps {
 function EmblemMark({ className = 'w-6 h-4' }: { className?: string }) {
   return (
     <img
-      src="/assets/aistudio/emblem-white_9a00784a.png"
+      src={`${import.meta.env.BASE_URL}assets/gmi-emblem.png`}
       alt=""
       aria-hidden="true"
       className={`${className} object-contain select-none pointer-events-none`}
@@ -587,7 +587,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       {/* BOTTOM BAR DURING GAMEPLAY: Subtle desktop hints (hide once player jumps & slides) + Touch controls */}
       {hud.phase === 'RUNNING' && (
         <div className="w-full safe-bottom safe-x flex items-end justify-between gap-4">
-          {/* Desktop concise control hint matching 05-side-view-gameplay.png bottom-left */}
           {hud.showControlHints ? (
             <div className={`hidden md:inline-flex items-center gap-3 px-3.5 py-2 border text-xs ${panelSurface}`}>
               <span className="font-mono-num px-1.5 py-0.5 border border-white/25 text-[11px] font-semibold">

@@ -9,8 +9,7 @@ export interface PropVisual {
 }
 
 /**
- * Factory creating high-detail industrial hardware obstacles & glowing collectibles
- * matching assets/final/06-props-and-pickups.png and assets/final/05-side-view-gameplay.png.
+ * Factory creating industrial hardware obstacles and glowing collectibles.
  */
 export class PropFactory {
   private mats: MaterialLibrary;
@@ -83,7 +82,7 @@ export class PropFactory {
       botTrim.position.y = 0.028;
       group.add(botTrim);
     } else if (kind === 'fan') {
-      // Twin-fan industrial GPU cooling unit matching 06-props-and-pickups.png!
+      // Twin-fan industrial GPU cooling unit
       const w = spec.width;
       const h = spec.height;
       const d = 0.66;
@@ -156,7 +155,7 @@ export class PropFactory {
       led.position.set(0, 0.16, d * 0.5 + 0.012);
       group.add(led);
     } else if (kind === 'battery') {
-      // High-capacity 3-bay ivory & charcoal battery bank matching 06-props-and-pickups.png
+      // Three-bay ivory and charcoal battery bank
       const w = spec.width;
       const h = spec.height;
       const d = 0.66;
@@ -273,7 +272,7 @@ export class PropFactory {
       strip.position.set(0, clearanceY + 0.26, 1.29);
       group.add(strip);
     } else if (kind === 'trolley') {
-      // Industrial GPU maintenance cart matching 06-props-and-pickups.png
+      // Industrial GPU maintenance cart
       const w = spec.width;
       const h = spec.height;
       const d = 0.7;
@@ -451,7 +450,7 @@ export class PropFactory {
   createPickupMesh(kind: PickupKind): THREE.Group {
     const group = new THREE.Group();
 
-    // Soft radiant lime glow aura sprite behind every collectible (matching 05-side-view-gameplay.png!)
+    // Soft lime glow behind every collectible
     const aura = new THREE.Sprite(this.mats.pickupGlowSprite);
     aura.scale.setScalar(kind === 'credit' ? 0.92 : 1.35);
     aura.renderOrder = 2;
@@ -508,7 +507,7 @@ export class PropFactory {
       );
       group.add(ring);
 
-      // Horizontal floating ground halo ring (matching 05-side-view-gameplay.png!)
+      // Horizontal floating ground halo ring
       const floorRing = new THREE.Mesh(
         this.track(new THREE.TorusGeometry(0.42, 0.014, 8, 28)),
         this.mats.limeLed
