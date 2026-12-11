@@ -1,20 +1,23 @@
 import { BIOME_LABELS } from '../game/config';
 import type { RunSummary } from '../game/simulation';
 
-export type ScoreCardArtwork = 'mascot' | 'arcade' | File;
+export interface ProfileArtwork {
+  handle: string;
+  photo: Blob;
+}
 
 export function formatRunTime(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }
 
-export async function renderScoreCard(summary: RunSummary, artwork: ScoreCardArtwork): Promise<Blob> {
+export async function renderScoreCard(summary: RunSummary, artwork: ProfileArtwork | null): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
   canvas.height = 630;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas is unavailable');
 
-  ctx.fillStyle = artwork === 'arcade' ? '#181624' : '#111319';
+  ctx.fillStyle = '#111319';
   ctx.fillRect(0, 0, 1200, 630);
   ctx.strokeStyle = '#2c303a';
   ctx.strokeRect(24.5, 24.5, 1151, 581);
@@ -24,10 +27,9 @@ export async function renderScoreCard(summary: RunSummary, artwork: ScoreCardArt
   const artHeight = 582;
   ctx.fillStyle = '#302b40';
   ctx.fillRect(artX, 24, artWidth, artHeight);
-  const photoUrl = typeof artwork === 'string' ? null : URL.createObjectURL(artwork);
-  const asset = artwork === 'arcade' ? 'score-card-arcade.svg' : 'aistudio/01-mascot-street_9f9252e8.webp';
+  const photoUrl = artwork ? URL.createObjectURL(artwork.photo) : null;
   const art = new Image();
-  art.src = photoUrl ?? `${import.meta.env.BASE_URL}assets/${asset}`;
+  art.src = photoUrl ?? `${import.meta.env.BASE_URL}assets/aistudio/01-mascot-street_9f9252e8.webp`;
   try {
     await art.decode();
     const scale = Math.max(artWidth / art.naturalWidth, artHeight / art.naturalHeight);
@@ -78,6 +80,7 @@ export async function renderScoreCard(summary: RunSummary, artwork: ScoreCardArt
   });
 
   const biome = BIOME_LABELS[summary.biome];
+  if (artwork) label(`@${artwork.handle}`, 700, 530, '#f5f5f5');
   label(biome.index, 700, 562, '#ddea4d');
   label(biome.title.toUpperCase(), 742, 562, '#f5f5f5');
 

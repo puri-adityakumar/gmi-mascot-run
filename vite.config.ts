@@ -2,13 +2,29 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
+import {createXAvatarApp} from './server/xAvatar.mjs';
 
-export default defineConfig(() => {
+export default defineConfig(({mode}) => {
+  const env = loadEnv(mode, process.cwd(), 'X_');
+  const avatarApp = createXAvatarApp({
+    token: env.X_BEARER_TOKEN,
+    dailyLimit: Number(env.X_AVATAR_LOOKUPS_PER_DAY),
+  });
+
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'x-profile-photo',
+        configureServer(server) {
+          server.middlewares.use(avatarApp);
+        },
+        configurePreviewServer(server) {
+          server.middlewares.use(avatarApp);
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

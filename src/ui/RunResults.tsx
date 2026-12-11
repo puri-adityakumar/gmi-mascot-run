@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { RunSummary } from '../game/simulation';
-import { formatRunTime, renderScoreCard, type ScoreCardArtwork } from './scoreCard';
+import { formatRunTime, renderScoreCard, type ProfileArtwork } from './scoreCard';
 
 interface RunResultsProps {
   summary: RunSummary;
@@ -11,18 +11,28 @@ interface RunResultsProps {
 
 const secondaryAction = 'flex min-h-[44px] items-center justify-center gap-2 border border-white/20 px-2 py-2 text-sm font-semibold text-[#f5f5f5] hover:border-[#ddea4d] transition-colors';
 
+function styleButton(selected: boolean) {
+  return `min-h-[44px] border px-2 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+    selected ? 'border-[#ddea4d] text-[#ddea4d] bg-[#ddea4d]/8' : 'border-white/15 text-[#f5f5f5] hover:border-white/50'
+  }`;
+}
+
 export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: RunResultsProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const photoInputRef = useRef<HTMLInputElement>(null);
-  const [artwork, setArtwork] = useState<ScoreCardArtwork>('mascot');
-  const [card, setCard] = useState<{ summary: RunSummary; artwork: ScoreCardArtwork; url: string | null }>();
-  const [photoError, setPhotoError] = useState('');
+  const lookupRef = useRef<AbortController | null>(null);
+  const [useProfile, setUseProfile] = useState(false);
+  const [handle, setHandle] = useState('');
+  const [profile, setProfile] = useState<ProfileArtwork | null>(null);
+  const [lookupError, setLookupError] = useState('');
+  const [lookingUp, setLookingUp] = useState(false);
+  const [card, setCard] = useState<{ summary: RunSummary; artwork: ProfileArtwork | null; url: string | null }>();
   const [copyStatus, setCopyStatus] = useState('');
+  const artwork = useProfile ? profile : null;
   const cardUrl = card?.summary === summary && card.artwork === artwork ? card.url : undefined;
-  const artworkName = typeof artwork === 'string' ? artwork : 'photo';
 
   useEffect(() => {
     headingRef.current?.focus();
+    return () => lookupRef.current?.abort();
   }, []);
 
   useEffect(() => {
@@ -33,7 +43,14 @@ export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: R
       url = URL.createObjectURL(blob);
       setCard({ summary, artwork, url });
     }).catch(() => {
-      if (active) setCard({ summary, artwork, url: null });
+      if (!active) return;
+      if (artwork) {
+        setLookupError('Could not use that profile photo. The GMI image is still available.');
+        setCard(undefined);
+        setProfile(null);
+      } else {
+        setCard({ summary, artwork, url: null });
+      }
     });
 
     return () => {
@@ -42,28 +59,52 @@ export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: R
     };
   }, [summary, artwork]);
 
-  function chooseArtwork(next: ScoreCardArtwork) {
-    setPhotoError('');
-    if (next === artwork) return;
-    setCard(undefined);
-    setArtwork(next);
+  function chooseSource(next: boolean) {
+    if (useProfile === next) return;
+    if (!next) {
+      lookupRef.current?.abort();
+      setLookingUp(false);
+      setLookupError('');
+    }
+    if (profile) setCard(undefined);
+    setUseProfile(next);
   }
 
-  function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = '';
-    if (!file) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
-      setPhotoError('Choose a PNG, JPEG, or WebP up to 8 MB.');
+  async function fetchProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (lookingUp) return;
+    const username = handle.trim().replace(/^@/, '');
+    if (!/^[A-Za-z0-9_]{1,15}$/.test(username)) {
+      setLookupError('Enter a valid X handle.');
       return;
     }
-    chooseArtwork(file);
-  }
 
-  function styleButton(selected: boolean) {
-    return `min-h-[44px] border px-2 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
-      selected ? 'border-[#ddea4d] text-[#ddea4d] bg-[#ddea4d]/8' : 'border-white/15 text-[#f5f5f5] hover:border-white/50'
-    }`;
+    const lookup = new AbortController();
+    lookupRef.current = lookup;
+    setLookupError('');
+    setLookingUp(true);
+    const unavailable = 'X profile lookup is unavailable. You can still use the GMI image.';
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}api/x-avatar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ handle: username }),
+        signal: lookup.signal,
+      });
+      if (!response.ok) {
+        const failure = await response.json().catch(() => null);
+        throw new Error(typeof failure?.error === 'string' ? failure.error : unavailable);
+      }
+      if (!response.headers.get('content-type')?.startsWith('image/')) throw new Error(unavailable);
+      const photo = await response.blob();
+      if (lookup.signal.aborted) return;
+      setCard(undefined);
+      setProfile({ handle: username, photo });
+    } catch (error) {
+      if (!lookup.signal.aborted) setLookupError(error instanceof TypeError ? unavailable : (error as Error).message);
+    } finally {
+      if (!lookup.signal.aborted) setLookingUp(false);
+    }
   }
 
   const score = summary.score.toLocaleString();
@@ -103,41 +144,35 @@ export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: R
             </p>
           </div>
         </div>
-        <div role="group" aria-label="Card artwork" className="mt-3 grid grid-cols-3 gap-2">
-          {(['mascot', 'arcade'] as const).map((style) => (
-            <button
-              key={style}
-              type="button"
-              aria-pressed={artwork === style}
-              className={styleButton(artwork === style)}
-              onClick={() => chooseArtwork(style)}
-            >
-              {style === 'mascot' ? 'Mascot' : 'Arcade graphic'}
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-pressed={artworkName === 'photo'}
-            className={styleButton(artworkName === 'photo')}
-            onClick={() => photoInputRef.current?.click()}
-          >
-            Use a photo
-          </button>
-          <input
-            ref={photoInputRef}
-            type="file"
-            aria-label="Choose a card photo"
-            accept="image/png,image/jpeg,image/webp"
-            className="hidden"
-            onChange={selectPhoto}
-          />
+        <div role="group" aria-label="Card artwork" className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" aria-pressed={!useProfile} className={styleButton(!useProfile)} onClick={() => chooseSource(false)}>GMI image</button>
+          <button type="button" aria-pressed={useProfile} className={styleButton(useProfile)} onClick={() => chooseSource(true)}>X profile photo</button>
         </div>
-        {(photoError || (artworkName === 'photo' && cardUrl === null)) && (
-          <p role="status" className="mt-2 text-xs text-[#f3bead]">{photoError || 'Could not open this photo. Try another image.'}</p>
+        {useProfile && (
+          <form onSubmit={fetchProfile} className="mt-2">
+            <label htmlFor="score-card-x-handle" className="sr-only">X handle</label>
+            <div className="flex gap-2">
+              <input
+                id="score-card-x-handle"
+                value={handle}
+                onChange={(event) => setHandle(event.target.value)}
+                placeholder="@handle"
+                maxLength={16}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                className="min-w-0 flex-1 border border-white/20 bg-[#111319] px-3 text-sm text-[#f5f5f5]"
+              />
+              <button type="submit" disabled={lookingUp} className={`${secondaryAction} px-3 cursor-pointer disabled:opacity-60`}>
+                {lookingUp ? 'Fetching…' : 'Fetch photo'}
+              </button>
+            </div>
+            {lookupError && <p role="status" className="mt-2 text-xs text-[#f3bead]">{lookupError}</p>}
+          </form>
         )}
         <div className="mt-4 grid grid-cols-2 gap-2">
           {cardUrl ? (
-            <a href={cardUrl} download={`dino-run-${summary.score}${artworkName === 'mascot' ? '' : `-${artworkName}`}.png`} className={secondaryAction}>Download PNG</a>
+            <a href={cardUrl} download={`dino-run-${summary.score}${artwork ? `-${artwork.handle}` : ''}.png`} className={secondaryAction}>Download PNG</a>
           ) : (
             <span className={`${secondaryAction} border-white/10 text-[#abb0ba]`} role="status">
               {cardUrl === null ? 'PNG unavailable' : 'Preparing PNG…'}
