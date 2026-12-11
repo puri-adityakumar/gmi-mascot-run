@@ -1,22 +1,20 @@
 import { BIOME_LABELS } from '../game/config';
 import type { RunSummary } from '../game/simulation';
 
+export type ScoreCardArtwork = 'mascot' | 'arcade' | File;
+
 export function formatRunTime(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }
 
-export async function renderScoreCard(summary: RunSummary): Promise<Blob> {
+export async function renderScoreCard(summary: RunSummary, artwork: ScoreCardArtwork): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
   canvas.height = 630;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas is unavailable');
 
-  const art = new Image();
-  art.src = `${import.meta.env.BASE_URL}assets/aistudio/01-mascot-street_9f9252e8.webp`;
-  const hasArt = await art.decode().then(() => true, () => false);
-
-  ctx.fillStyle = '#111319';
+  ctx.fillStyle = artwork === 'arcade' ? '#181624' : '#111319';
   ctx.fillRect(0, 0, 1200, 630);
   ctx.strokeStyle = '#2c303a';
   ctx.strokeRect(24.5, 24.5, 1151, 581);
@@ -26,9 +24,21 @@ export async function renderScoreCard(summary: RunSummary): Promise<Blob> {
   const artHeight = 582;
   ctx.fillStyle = '#302b40';
   ctx.fillRect(artX, 24, artWidth, artHeight);
-  if (hasArt) {
-    const cropWidth = art.naturalHeight * artWidth / artHeight;
-    ctx.drawImage(art, (art.naturalWidth - cropWidth) / 2, 0, cropWidth, art.naturalHeight, artX, 24, artWidth, artHeight);
+  const photoUrl = typeof artwork === 'string' ? null : URL.createObjectURL(artwork);
+  const asset = artwork === 'arcade' ? 'score-card-arcade.svg' : 'aistudio/01-mascot-street_9f9252e8.webp';
+  const art = new Image();
+  art.src = photoUrl ?? `${import.meta.env.BASE_URL}assets/${asset}`;
+  try {
+    await art.decode();
+    const scale = Math.max(artWidth / art.naturalWidth, artHeight / art.naturalHeight);
+    const cropWidth = artWidth / scale;
+    const cropHeight = artHeight / scale;
+    ctx.drawImage(art, (art.naturalWidth - cropWidth) / 2, (art.naturalHeight - cropHeight) / 2,
+      cropWidth, cropHeight, artX, 24, artWidth, artHeight);
+  } catch (error) {
+    if (photoUrl) throw error;
+  } finally {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
   }
   const shade = ctx.createLinearGradient(0, 410, 0, 606);
   shade.addColorStop(0, '#10121600');

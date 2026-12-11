@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import type { RunSummary } from '../game/simulation';
-import { formatRunTime, renderScoreCard } from './scoreCard';
+import { formatRunTime, renderScoreCard, type ScoreCardArtwork } from './scoreCard';
 
 interface RunResultsProps {
   summary: RunSummary;
@@ -13,9 +13,13 @@ const secondaryAction = 'flex min-h-[44px] items-center justify-center gap-2 bor
 
 export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: RunResultsProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [card, setCard] = useState<{ summary: RunSummary; url: string | null }>();
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [artwork, setArtwork] = useState<ScoreCardArtwork>('mascot');
+  const [card, setCard] = useState<{ summary: RunSummary; artwork: ScoreCardArtwork; url: string | null }>();
+  const [photoError, setPhotoError] = useState('');
   const [copyStatus, setCopyStatus] = useState('');
-  const cardUrl = card?.summary === summary ? card.url : undefined;
+  const cardUrl = card?.summary === summary && card.artwork === artwork ? card.url : undefined;
+  const artworkName = typeof artwork === 'string' ? artwork : 'photo';
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -24,19 +28,43 @@ export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: R
   useEffect(() => {
     let active = true;
     let url: string | undefined;
-    renderScoreCard(summary).then((blob) => {
+    renderScoreCard(summary, artwork).then((blob) => {
       if (!active) return;
       url = URL.createObjectURL(blob);
-      setCard({ summary, url });
+      setCard({ summary, artwork, url });
     }).catch(() => {
-      if (active) setCard({ summary, url: null });
+      if (active) setCard({ summary, artwork, url: null });
     });
 
     return () => {
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [summary]);
+  }, [summary, artwork]);
+
+  function chooseArtwork(next: ScoreCardArtwork) {
+    setPhotoError('');
+    if (next === artwork) return;
+    setCard(undefined);
+    setArtwork(next);
+  }
+
+  function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
+      setPhotoError('Choose a PNG, JPEG, or WebP up to 8 MB.');
+      return;
+    }
+    chooseArtwork(file);
+  }
+
+  function styleButton(selected: boolean) {
+    return `min-h-[44px] border px-2 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+      selected ? 'border-[#ddea4d] text-[#ddea4d] bg-[#ddea4d]/8' : 'border-white/15 text-[#f5f5f5] hover:border-white/50'
+    }`;
+  }
 
   const score = summary.score.toLocaleString();
   const shareText = `I scored ${score} in DINO.RUN. Can you beat it?`;
@@ -75,9 +103,41 @@ export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: R
             </p>
           </div>
         </div>
+        <div role="group" aria-label="Card artwork" className="mt-3 grid grid-cols-3 gap-2">
+          {(['mascot', 'arcade'] as const).map((style) => (
+            <button
+              key={style}
+              type="button"
+              aria-pressed={artwork === style}
+              className={styleButton(artwork === style)}
+              onClick={() => chooseArtwork(style)}
+            >
+              {style === 'mascot' ? 'Mascot' : 'Arcade graphic'}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-pressed={artworkName === 'photo'}
+            className={styleButton(artworkName === 'photo')}
+            onClick={() => photoInputRef.current?.click()}
+          >
+            Use a photo
+          </button>
+          <input
+            ref={photoInputRef}
+            type="file"
+            aria-label="Choose a card photo"
+            accept="image/png,image/jpeg,image/webp"
+            className="hidden"
+            onChange={selectPhoto}
+          />
+        </div>
+        {(photoError || (artworkName === 'photo' && cardUrl === null)) && (
+          <p role="status" className="mt-2 text-xs text-[#f3bead]">{photoError || 'Could not open this photo. Try another image.'}</p>
+        )}
         <div className="mt-4 grid grid-cols-2 gap-2">
           {cardUrl ? (
-            <a href={cardUrl} download={`dino-run-${summary.score}.png`} className={secondaryAction}>Download PNG</a>
+            <a href={cardUrl} download={`dino-run-${summary.score}${artworkName === 'mascot' ? '' : `-${artworkName}`}.png`} className={secondaryAction}>Download PNG</a>
           ) : (
             <span className={`${secondaryAction} border-white/10 text-[#abb0ba]`} role="status">
               {cardUrl === null ? 'PNG unavailable' : 'Preparing PNG…'}
