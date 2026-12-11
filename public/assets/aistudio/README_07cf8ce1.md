@@ -1,0 +1,9 @@
+# DINO.RUN // Agent handoff
+
+Unzip this folder into the coding agent's workspace, or upload the ZIP to an agent that can extract archives and access local files. Give it this single instruction:
+
+> Read MASTER_PROMPT.md in full, inspect the referenced images in assets/final and assets/original, and execute the implementation from Phase 0 through Phase 5. Build and test the actual playable game. Do not stop at a plan. Treat the side-view gameplay mockup and master prompt as authoritative, and disregard the rejected neon concepts in assets/archive.
+
+`MASTER_PROMPT.md` is the sole implementation prompt. `asset-manifest.json` indexes all images, dimensions and SHA-256 checksums. The six final boards and four original uploads are included in original resolution. Five earlier concepts are retained in the archive for completeness only; the revised grounded direction supersedes them. Two transparent emblem PNGs were derived from the supplied emblem for practical texture use. The concept boards are visual references, not GLB meshes or game-ready sprite sheets. The coding agent needs to build the meshes, animation and runtime. The pack does not contain a playable game or a fork of the reference repository.
+
+Reference repository: https://github.com/Priler/dino3d (GPL-3.0; independent implementation specified). Live demo: https://priler.github.io/dino3d/. GMI product reference: https://www.gmicloud.ai/en and https://www.gmicloud.ai/en/company/about. Reviewed December 7, 2026. The exact brand color codes in the prompt are project design choices rather than official brand standards. This is a concept project; verify rights/permission for mascot, logo and any external assets before public distribution. No paid API, Blender dependency, or external services are required for the specified implementation.

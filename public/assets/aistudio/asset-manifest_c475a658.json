@@ -1,0 +1,121 @@
+[
+  {
+    "path": "assets/original/01-mascot-street.webp",
+    "source_filename": "image(5).webp",
+    "width": 1200,
+    "height": 675,
+    "sha256": "9f9252e882624d5ba3dd68906cbf9476c47311b74b19ebaa942d36d38eb7b8f9"
+  },
+  {
+    "path": "assets/original/02-mascot-lab.webp",
+    "source_filename": "image(6).webp",
+    "width": 1920,
+    "height": 1080,
+    "sha256": "c7d630c04b4056a374ce670464bb8387219d59d12ea781d762b1b54657194440"
+  },
+  {
+    "path": "assets/original/03-mascot-side.webp",
+    "source_filename": "image(7).webp",
+    "width": 1280,
+    "height": 720,
+    "sha256": "38dd4a07b3e3cadd62b24e323d789855e57c69cf14f525dc09151710e4521e40"
+  },
+  {
+    "path": "assets/original/04-brand-emblem.webp",
+    "source_filename": "image(8).webp",
+    "width": 900,
+    "height": 900,
+    "sha256": "59bf0c262a04845eb9819017d380df67b05450649aaa3099e077ecbfbe6a118e"
+  },
+  {
+    "path": "assets/final/01-character-turnaround.png",
+    "source_filename": "gmi_cloud_runner_character_concept_sheet.png",
+    "width": 1448,
+    "height": 1086,
+    "sha256": "5842a6f8951a7c15b6671b9124eedcf8c8cdb466064285b6e73feded16825d33"
+  },
+  {
+    "path": "assets/final/02-japanese-street.png",
+    "source_filename": "gmi_cloud_japanese_street_runner.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "404be23e195da17fe23cf376358f0d59efa8e23f0b49b0fce698d9a31fd6ca50"
+  },
+  {
+    "path": "assets/final/03-gpu-facility.png",
+    "source_filename": "gmi_cloud_gpu_facility_runner.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "a966a2391858f841b0a12201ad8fc388f43df1cb0cdceb5bfa90f93d0db5b123"
+  },
+  {
+    "path": "assets/final/04-electronics-lab.png",
+    "source_filename": "gmi_cloud_electronics_lab_runner.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "5025bb624abd69852594ea29c8d53b39814b26a964a703bc3caeb95d677b56f5"
+  },
+  {
+    "path": "assets/final/05-side-view-gameplay.png",
+    "source_filename": "gmi_cloud_runner_sakura_street_sprint.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "af672fa1214176ef4feee380986bc0242010b2707d9634f5cf4b516de0571fa4"
+  },
+  {
+    "path": "assets/final/06-props-and-pickups.png",
+    "source_filename": "gmi_cloud_gameplay_props_board.png",
+    "width": 1448,
+    "height": 1086,
+    "sha256": "3c0c63babc016a03de1a3338593dc67b06feb59e5fe7206dcaf144f48bc3ef86"
+  },
+  {
+    "path": "assets/archive/01-earlier-character.png",
+    "source_filename": "cyber_dino_hero_character_sheet.png",
+    "width": 1448,
+    "height": 1086,
+    "sha256": "01fb3714d718d53f55e1e3c69cdd7808bdf688e239684ded91a14a810bc7108a"
+  },
+  {
+    "path": "assets/archive/02-rejected-neon-street.png",
+    "source_filename": "cyber_dino_neon_tech_run.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "69722461899c35479563ddd3f6323aa48881fe9108a777ef1ba065bb5d06f5b0"
+  },
+  {
+    "path": "assets/archive/03-rejected-cloud-skyway.png",
+    "source_filename": "cyber_dino_cloudway_insurance_skyway.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "68d22ff378a79251dc8446d089dcb905d2a72a0131d2f620ed43ad5561fe0909"
+  },
+  {
+    "path": "assets/archive/04-rejected-neon-vault.png",
+    "source_filename": "cyber_dino_data_core_vault_run.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "e843092e9d68d23a6b5634f7cc67fd441025fa5043c4dfbd214136889bdc2405"
+  },
+  {
+    "path": "assets/archive/05-earlier-props.png",
+    "source_filename": "cyber_dino_hero_prop_concept_sheet.png",
+    "width": 1448,
+    "height": 1086,
+    "sha256": "0d0f20fa4703a558b3a4219a6a22753b5a8ae0c4e3e3647fa82095710d5f28fb"
+  },
+  {
+    "path": "assets/derived/emblem-white.png",
+    "source_filename": "image(8).webp (background removed, cropped, recolored if black)",
+    "width": 559,
+    "height": 360,
+    "sha256": "9a00784a8ad08031fc47ed73a728d6263809aabc6ddf9616af7ba5ff03bfaef2"
+  },
+  {
+    "path": "assets/derived/emblem-black.png",
+    "source_filename": "image(8).webp (background removed, cropped, recolored if black)",
+    "width": 559,
+    "height": 360,
+    "sha256": "bba6d805130143e03b3888bf07171d75f9290945524adb032c8b94485550cacc"
+  }
+]
