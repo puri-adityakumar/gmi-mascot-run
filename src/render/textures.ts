@@ -1394,13 +1394,10 @@ export function createSidewalkSignTex(aniso: number): THREE.CanvasTexture {
   ctx.fillStyle = '#c8e03c';
   ctx.fillRect(68, 114, 120, 4);
 
-  const items = ['AI Infrastructure', 'Compute', 'Inference', 'Agents'];
   ctx.fillStyle = '#eef1f5';
-  ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.font = '700 25px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
-  items.forEach((txt, i) => {
-    ctx.fillText(txt, 128, 166 + i * 48);
-  });
+  ctx.fillText('GMI CLOUD', 128, 212);
 
   return configureTexture(new THREE.CanvasTexture(c), aniso, true) as THREE.CanvasTexture;
 }
@@ -1457,4 +1454,3 @@ export function createSakuraBlossomTex(aniso: number): THREE.CanvasTexture {
 
   return configureTexture(new THREE.CanvasTexture(c), aniso, true, 1, 1) as THREE.CanvasTexture;
 }
-

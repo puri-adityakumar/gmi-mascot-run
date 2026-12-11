@@ -517,10 +517,11 @@ export function createMaterialLibrary(
       new THREE.MeshStandardMaterial({
         color: 0xffffff,
         map: boostTex,
-        roughness: 0.26,
-        metalness: 0.55,
-        emissive: 0x3e4c14,
-        emissiveIntensity: 0.48,
+        roughness: 0.32,
+        metalness: 0.38,
+        emissiveMap: boostTex,
+        emissive: 0xbacc46,
+        emissiveIntensity: 0.7,
       })
     ),
     shieldPickupShell: trackMat(

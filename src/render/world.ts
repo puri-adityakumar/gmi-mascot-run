@@ -224,7 +224,9 @@ export class WorldManager {
       const ix = pk.prevX + (pk.x - pk.prevX) * alpha;
       const hoverY = pk.y + Math.sin(elapsedTime * 3.4 + pk.phase) * 0.08;
       entry.mesh.position.set(ix, hoverY, 0);
-      entry.mesh.rotation.y = elapsedTime * 2.1 + pk.phase;
+      entry.mesh.rotation.y = pk.kind === 'boost'
+        ? Math.sin(elapsedTime * 2.7 + pk.phase) * 0.55
+        : elapsedTime * 2.1 + pk.phase;
     }
 
     for (const [id, entry] of this.pickupVisuals) {

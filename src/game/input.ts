@@ -110,6 +110,9 @@ export class InputController {
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
       return;
     }
+    if (e.code === 'Space' && document.body.dataset.state === 'gameover' && target?.closest('button, a[href]')) {
+      return;
+    }
 
     if (JUMP_KEYS.has(e.code)) {
       e.preventDefault();
