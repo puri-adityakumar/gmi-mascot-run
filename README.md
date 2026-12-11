@@ -19,15 +19,12 @@ Open `http://localhost:3000` in your browser.
 | --- | --- |
 | `npm run dev` | Start the Vite development server on port `3000` |
 | `npm run build` | Build the production bundle into `dist/` |
-| `npm start` | Serve the production game and X avatar endpoint on `PORT` (default `3000`) |
 | `npm run typecheck` | Run strict TypeScript type checking (`tsc --noEmit`) |
-| `npm run test` | Run simulation and X avatar endpoint tests (`node:test` via `tsx`) |
+| `npm run test` | Run simulation and X avatar lookup tests (`node:test` via `tsx`) |
 
 ### X profile photos on score cards
 
-The GMI artwork and PNG download work without configuration. To enable **X profile photo**, set `X_BEARER_TOKEN` using your host’s secret settings, then run `npm run build` and `npm start` on a Node host. The lookup also works in Vite dev and preview when the secret is configured locally. A static-only deployment does not run the lookup endpoint. Never prefix the token with `VITE_`.
-
-The server only requests public profile photos through the X API. API use may be billed. Set `X_AVATAR_LOOKUPS_PER_DAY` to cap lookups per server process (default 100; resets on restart), and configure a spending limit in the X developer console for deployed apps. **Share on X** opens a draft; players attach the downloaded PNG themselves.
+The GMI artwork and PNG download work without configuration. If a player submits a public X handle, their browser requests the photo from [Unavatar](https://unavatar.io/x). No X token or application server is required. Unavatar's anonymous tier allows 25 lookups per day per IP address. If a lookup fails or is rate-limited, players can still use the GMI image. **Share on X** opens a draft; players attach the downloaded PNG themselves.
 
 ---
 

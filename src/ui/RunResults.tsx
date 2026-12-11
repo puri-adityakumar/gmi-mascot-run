@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { RunSummary } from '../game/simulation';
 import { formatRunTime, renderScoreCard, type ProfileArtwork } from './scoreCard';
+import { fetchXAvatar, parseXHandle } from './xAvatar';
 
 interface RunResultsProps {
   summary: RunSummary;
@@ -73,8 +74,8 @@ export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: R
   async function fetchProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (lookingUp) return;
-    const username = handle.trim().replace(/^@/, '');
-    if (!/^[A-Za-z0-9_]{1,15}$/.test(username)) {
+    const username = parseXHandle(handle);
+    if (!username) {
       setLookupError('Enter a valid X handle.');
       return;
     }
@@ -83,25 +84,13 @@ export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: R
     lookupRef.current = lookup;
     setLookupError('');
     setLookingUp(true);
-    const unavailable = 'X profile lookup is unavailable. You can still use the GMI image.';
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}api/x-avatar`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ handle: username }),
-        signal: lookup.signal,
-      });
-      if (!response.ok) {
-        const failure = await response.json().catch(() => null);
-        throw new Error(typeof failure?.error === 'string' ? failure.error : unavailable);
-      }
-      if (!response.headers.get('content-type')?.startsWith('image/')) throw new Error(unavailable);
-      const photo = await response.blob();
+      const photo = await fetchXAvatar(username, lookup.signal);
       if (lookup.signal.aborted) return;
       setCard(undefined);
       setProfile({ handle: username, photo });
     } catch (error) {
-      if (!lookup.signal.aborted) setLookupError(error instanceof TypeError ? unavailable : (error as Error).message);
+      if (!lookup.signal.aborted) setLookupError((error as Error).message);
     } finally {
       if (!lookup.signal.aborted) setLookingUp(false);
     }
@@ -167,6 +156,7 @@ export function RunResults({ summary, panelSurface, onReboot, onExitToReady }: R
                 {lookingUp ? 'Fetching…' : 'Fetch photo'}
               </button>
             </div>
+            <p className="mt-1 text-xs text-[#abb0ba]">Public profile photos are fetched via Unavatar.</p>
             {lookupError && <p role="status" className="mt-2 text-xs text-[#f3bead]">{lookupError}</p>}
           </form>
         )}
