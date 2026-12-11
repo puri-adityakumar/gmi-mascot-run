@@ -5,8 +5,7 @@ import { MaterialLibrary } from '../materials';
 const L = PHYSICS.CHUNK_LENGTH;
 
 /**
- * Builds one 24-unit industrial GPU Infrastructure Facility chunk matching
- * assets/final/03-gpu-facility.png translated cleanly to side-view.
+ * Builds one 24-unit industrial GPU compute hall chunk.
  */
 export function buildFacilityChunk(
   mats: MaterialLibrary,

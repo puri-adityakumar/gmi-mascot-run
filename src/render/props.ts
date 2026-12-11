@@ -9,20 +9,19 @@ export interface PropVisual {
 }
 
 /**
- * Factory creating high-detail industrial hardware obstacles & glowing collectibles
- * matching assets/final/06-props-and-pickups.png and assets/final/05-side-view-gameplay.png.
+ * Factory creating industrial hardware obstacles and glowing collectibles.
  */
 export class PropFactory {
   private mats: MaterialLibrary;
-  private geometries: THREE.BufferGeometry[] = [];
+  private resources: { dispose: () => void }[] = [];
 
   constructor(mats: MaterialLibrary) {
     this.mats = mats;
   }
 
-  private track<T extends THREE.BufferGeometry>(g: T): T {
-    this.geometries.push(g);
-    return g;
+  private track<T extends { dispose: () => void }>(resource: T): T {
+    this.resources.push(resource);
+    return resource;
   }
 
   createObstacleMesh(kind: ObstacleKind): PropVisual {
@@ -83,7 +82,7 @@ export class PropFactory {
       botTrim.position.y = 0.028;
       group.add(botTrim);
     } else if (kind === 'fan') {
-      // Twin-fan industrial GPU cooling unit matching 06-props-and-pickups.png!
+      // Twin-fan industrial GPU cooling unit
       const w = spec.width;
       const h = spec.height;
       const d = 0.66;
@@ -156,7 +155,7 @@ export class PropFactory {
       led.position.set(0, 0.16, d * 0.5 + 0.012);
       group.add(led);
     } else if (kind === 'battery') {
-      // High-capacity 3-bay ivory & charcoal battery bank matching 06-props-and-pickups.png
+      // Three-bay ivory and charcoal battery bank
       const w = spec.width;
       const h = spec.height;
       const d = 0.66;
@@ -273,7 +272,7 @@ export class PropFactory {
       strip.position.set(0, clearanceY + 0.26, 1.29);
       group.add(strip);
     } else if (kind === 'trolley') {
-      // Industrial GPU maintenance cart matching 06-props-and-pickups.png
+      // Industrial GPU maintenance cart
       const w = spec.width;
       const h = spec.height;
       const d = 0.7;
@@ -451,7 +450,7 @@ export class PropFactory {
   createPickupMesh(kind: PickupKind): THREE.Group {
     const group = new THREE.Group();
 
-    // Soft radiant lime glow aura sprite behind every collectible (matching 05-side-view-gameplay.png!)
+    // Soft lime glow behind every collectible
     const aura = new THREE.Sprite(this.mats.pickupGlowSprite);
     aura.scale.setScalar(kind === 'credit' ? 0.92 : 1.35);
     aura.renderOrder = 2;
@@ -508,7 +507,7 @@ export class PropFactory {
       );
       group.add(ring);
 
-      // Horizontal floating ground halo ring (matching 05-side-view-gameplay.png!)
+      // Horizontal floating ground halo ring
       const floorRing = new THREE.Mesh(
         this.track(new THREE.TorusGeometry(0.42, 0.014, 8, 28)),
         this.mats.limeLed
@@ -517,9 +516,22 @@ export class PropFactory {
       floorRing.position.y = -0.34;
       group.add(floorRing);
     } else if (kind === 'boost') {
-      // Speed Boost Chip with gold pins along edges, lavender frame & glowing >> chevrons
+      const chip = new THREE.Group();
+      chip.rotation.z = Math.PI / 12;
+      group.add(chip);
+
+      const boardShape = new THREE.Shape([
+        new THREE.Vector2(-0.18, 0.23), new THREE.Vector2(0.18, 0.23),
+        new THREE.Vector2(0.23, 0.18), new THREE.Vector2(0.23, -0.18),
+        new THREE.Vector2(0.18, -0.23), new THREE.Vector2(-0.18, -0.23),
+        new THREE.Vector2(-0.23, -0.18), new THREE.Vector2(-0.23, 0.18),
+      ]);
+      const boardGeometry = this.track(new THREE.ExtrudeGeometry(boardShape, { depth: 0.06, bevelEnabled: false }));
+      boardGeometry.translate(0, 0, -0.03);
+      chip.add(new THREE.Mesh(boardGeometry, this.mats.steelSilver));
+
       const die = new THREE.Mesh(
-        this.track(new THREE.BoxGeometry(0.38, 0.38, 0.09)),
+        this.track(new THREE.BoxGeometry(0.36, 0.36, 0.12)),
         [
           this.mats.goldPin,
           this.mats.goldPin,
@@ -529,16 +541,18 @@ export class PropFactory {
           this.mats.boostChipFace,
         ]
       );
-      die.rotation.z = Math.PI / 8;
-      group.add(die);
+      chip.add(die);
 
-      const frame = new THREE.Mesh(
-        this.track(new THREE.BoxGeometry(0.45, 0.45, 0.05)),
-        this.mats.shellGlass
-      );
-      frame.rotation.z = Math.PI / 8;
-      frame.renderOrder = 3;
-      group.add(frame);
+      const contacts = this.track(new THREE.InstancedMesh(
+        this.track(new THREE.BoxGeometry(0.052, 0.038, 0.074)),
+        this.mats.goldPin,
+        8
+      ));
+      const transform = new THREE.Matrix4();
+      for (let i = 0; i < 8; i++) {
+        contacts.setMatrixAt(i, transform.makeTranslation(i < 4 ? -0.225 : 0.225, (i % 4 - 1.5) * 0.084, 0));
+      }
+      chip.add(contacts);
     } else if (kind === 'failover') {
       // Failover Core: segmented ivory armor plates around a glowing lime core
       const core = new THREE.Mesh(
@@ -586,7 +600,7 @@ export class PropFactory {
   }
 
   dispose(): void {
-    this.geometries.forEach((g) => g.dispose());
-    this.geometries = [];
+    this.resources.forEach((resource) => resource.dispose());
+    this.resources = [];
   }
 }

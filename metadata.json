@@ -1,6 +1,0 @@
-{
-  "name": "DINO.RUN",
-  "description": "A grounded anime-inspired 3D endless runner starring a collectible robotic dinosaur running through Japanese streets, GPU infrastructure, and a miniature electronics lab.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

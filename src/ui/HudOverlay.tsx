@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { GameSettings, QualityTier } from '../game/config';
 import { HudSnapshot } from '../game/Game';
+import { RunResults } from './RunResults';
 
 interface HudOverlayProps {
   hud: HudSnapshot;
@@ -17,7 +18,7 @@ interface HudOverlayProps {
 function EmblemMark({ className = 'w-6 h-4' }: { className?: string }) {
   return (
     <img
-      src="/assets/aistudio/emblem-white_9a00784a.png"
+      src={`${import.meta.env.BASE_URL}assets/gmi-emblem.png`}
       alt=""
       aria-hidden="true"
       className={`${className} object-contain select-none pointer-events-none`}
@@ -99,12 +100,6 @@ function formatScore(n: number): string {
   return String(Math.max(0, Math.floor(n))).padStart(6, '0');
 }
 
-function formatTime(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${String(s).padStart(2, '0')}`;
-}
-
 export const HudOverlay: React.FC<HudOverlayProps> = ({
   hud,
   onStart,
@@ -118,7 +113,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 }) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmRestart, setConfirmRestart] = useState(false);
-  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const highContrast = hud.settings.highContrast;
   const panelSurface = highContrast
@@ -130,15 +124,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
     hud.boostRemaining > 0 ||
     hud.failoverBanked ||
     hud.agentRemaining > 0;
-
-  const handleCopySummary = () => {
-    if (!hud.summary) return;
-    const text = `DINO.RUN — Score ${hud.summary.score.toLocaleString()} | Peak ${hud.summary.peakTokenRate} TOK/s | ${hud.summary.credits} Credits | ${hud.summary.distance}m`;
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopiedSummary(true);
-      window.setTimeout(() => setCopiedSummary(false), 1800);
-    }).catch(() => {});
-  };
 
   if (hud.webglError) {
     return (
@@ -168,8 +153,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         {hud.announcement}
       </div>
 
-      {/* TOP HUD BAR (visible during RUNNING, PAUSED, GAME_OVER — hidden on READY for unobstructed hero view) */}
-      {hud.phase !== 'READY' && (
+      {(hud.phase === 'RUNNING' || hud.phase === 'PAUSED') && (
         <header className="w-full safe-top safe-x flex items-start justify-between gap-3">
           {/* Top-left compact emblem + title & brief biome transition indicator */}
           <div className="flex flex-col gap-2">
@@ -246,15 +230,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   className="font-mono-num text-sm font-semibold text-[#d8dce2]"
                 >
                   {formatScore(hud.bestScore)}
-                </span>
-              </div>
-
-              <div className="hidden md:flex flex-col">
-                <span className="text-[10px] font-semibold tracking-widest text-[#a1a4a9]">
-                  WORKLOAD
-                </span>
-                <span className="font-mono-num text-sm font-semibold text-[#ddea4d]">
-                  {hud.tokenRate} TOK/s
                 </span>
               </div>
 
@@ -359,7 +334,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                 DINO.RUN
               </h1>
               <p className="text-sm text-[#cfd2d8] leading-relaxed mb-6">
-                Keep the workload running. Jump crates, slide under cable trays, and collect compute credits across three environments.
+                Jump crates, slide under cables, and collect credits.
               </p>
 
               <div className="flex flex-col gap-3">
@@ -385,13 +360,10 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
           </div>
 
           {/* Crisp framed bottom control hint line */}
-          <div className="w-full flex items-center justify-center sm:justify-between gap-3">
+          <div className="w-full flex items-center justify-center sm:justify-start">
             <p className={`px-3.5 py-2 border text-xs font-medium tracking-wide ${panelSurface}`}>
               SPACE / W Jump &nbsp;·&nbsp; ↓ / S Slide &nbsp;·&nbsp; P Pause &nbsp;·&nbsp; M Mute
             </p>
-            <span className={`hidden sm:inline px-3 py-2 border text-xs text-[#cfd2d8] ${panelSurface}`}>
-              Concept showcase · Local simulation only
-            </span>
           </div>
         </div>
       )}
@@ -406,7 +378,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         >
           <div className={`w-full max-w-sm border p-6 ${panelSurface}`}>
             <h2 id="pause-heading" className="text-2xl font-bold tracking-tight mb-1">
-              Workload Paused
+              Paused
             </h2>
             <p className="text-xs text-[#a1a4a9] mb-6">
               Score {formatScore(hud.score)} · {hud.distance}m · {hud.biomeLabel.title}
@@ -440,13 +412,13 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   onClick={onExitToReady}
                   className="w-full min-h-[44px] px-4 py-2.5 border border-white/15 text-[#cfd2d8] text-sm font-medium hover:text-white hover:border-white/35 transition-colors cursor-pointer"
                 >
-                  Exit to Ready
+                  Main menu
                 </button>
               </div>
             ) : (
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-[#e0e2e6]">
-                  Restarting will clear your current run progress. Continue?
+                  End this run and start over?
                 </p>
                 <div className="flex gap-2.5">
                   <button
@@ -473,115 +445,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         </div>
       )}
 
-      {/* GAME OVER MODAL (SYSTEM OFFLINE) */}
       {hud.phase === 'GAME_OVER' && hud.summary && !settingsOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="gameover-heading"
-          className="fixed inset-0 z-30 flex items-center justify-center bg-[#0a0a0a]/65 p-4 pointer-events-auto"
-        >
-          <div className={`w-full max-w-md border p-6 sm:p-7 ${panelSurface}`}>
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="font-mono-num text-xs font-bold tracking-widest text-[#a1a4a9]">
-                RUN COMPLETE
-              </span>
-              {hud.summary.isNewPeak && (
-                <span className="font-mono-num text-xs font-extrabold tracking-widest text-[#ddea4d]">
-                  NEW PEAK
-                </span>
-              )}
-            </div>
-
-            <h2 id="gameover-heading" className="text-3xl font-extrabold tracking-tight mb-5">
-              SYSTEM OFFLINE
-            </h2>
-
-            {/* Structured tabular metrics grid */}
-            <div className="grid grid-cols-2 gap-x-6 gap-y-4 py-4 border-y border-white/12 mb-6">
-              <div>
-                <div className="text-[11px] font-semibold tracking-wider text-[#a1a4a9]">SCORE</div>
-                <div
-                  data-testid="gameover-score"
-                  className="font-mono-num text-2xl font-bold text-[#f5f5f5]"
-                >
-                  {formatScore(hud.summary.score)}
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-semibold tracking-wider text-[#a1a4a9]">
-                  PERSONAL BEST
-                </div>
-                <div
-                  data-testid="gameover-best"
-                  className="font-mono-num text-2xl font-bold text-[#ddea4d]"
-                >
-                  {formatScore(hud.summary.bestScore)}
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-semibold tracking-wider text-[#a1a4a9]">
-                  PEAK WORKLOAD
-                </div>
-                <div className="font-mono-num text-base font-semibold text-[#f5f5f5]">
-                  {hud.summary.peakTokenRate} TOK/s
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-semibold tracking-wider text-[#a1a4a9]">
-                  COMPUTE CREDITS
-                </div>
-                <div className="font-mono-num text-base font-semibold text-[#f5f5f5]">
-                  {hud.summary.credits}
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-semibold tracking-wider text-[#a1a4a9]">
-                  DISTANCE
-                </div>
-                <div className="font-mono-num text-base font-semibold text-[#f5f5f5]">
-                  {hud.summary.distance} m
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-semibold tracking-wider text-[#a1a4a9]">
-                  UPTIME
-                </div>
-                <div className="font-mono-num text-base font-semibold text-[#f5f5f5]">
-                  {formatTime(hud.summary.elapsedSec)}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2.5">
-              <button
-                type="button"
-                data-start="true"
-                onClick={onReboot}
-                className="w-full min-h-[48px] px-5 py-3 bg-[#ddea4d] text-[#0a0a0a] text-sm font-extrabold tracking-wider uppercase hover:bg-[#e8f46d] transition-colors cursor-pointer"
-              >
-                Reboot (R)
-              </button>
-
-              <div className="flex gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleCopySummary}
-                  className="flex-1 min-h-[44px] px-4 py-2 bg-white/10 text-[#f5f5f5] text-xs font-semibold hover:bg-white/16 transition-colors cursor-pointer"
-                >
-                  {copiedSummary ? 'Copied Summary' : 'Copy Run Stats'}
-                </button>
-                <button
-                  type="button"
-                  onClick={onExitToReady}
-                  className="flex-1 min-h-[44px] px-4 py-2 border border-white/15 text-[#cfd2d8] text-xs font-semibold hover:text-white transition-colors cursor-pointer"
-                >
-                  Exit to Ready
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <RunResults summary={hud.summary} panelSurface={panelSurface} onReboot={onReboot} onExitToReady={onExitToReady} />
       )}
 
       {/* SETTINGS MODAL */}
@@ -722,7 +587,6 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
       {/* BOTTOM BAR DURING GAMEPLAY: Subtle desktop hints (hide once player jumps & slides) + Touch controls */}
       {hud.phase === 'RUNNING' && (
         <div className="w-full safe-bottom safe-x flex items-end justify-between gap-4">
-          {/* Desktop concise control hint matching 05-side-view-gameplay.png bottom-left */}
           {hud.showControlHints ? (
             <div className={`hidden md:inline-flex items-center gap-3 px-3.5 py-2 border text-xs ${panelSurface}`}>
               <span className="font-mono-num px-1.5 py-0.5 border border-white/25 text-[11px] font-semibold">

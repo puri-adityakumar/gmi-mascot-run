@@ -30,8 +30,7 @@ export interface DinoRig {
 }
 
 /**
- * High-resolution sculpted collectible vinyl T-rex skull matching
- * assets/final/01-character-turnaround.png and assets/original/01-mascot-street.webp.
+ * High-resolution sculpted collectible vinyl T-rex skull.
  * Features a plump rounded-square snout, sculpted brow ridges, carved eye socket
  * pockets, soft cheek fullness, and a friendly smiling upper lip arch.
  */
@@ -249,8 +248,7 @@ function createSeamlessTaperedTailGeometry(
 }
 
 /**
- * Builds the collectible-grade hero robotic dinosaur mascot matching
- * assets/final/01-character-turnaround.png and assets/original/01-mascot-street.webp.
+ * Builds the collectible-grade hero robotic dinosaur mascot.
  * Local space: sneaker soles sit flush at y = 0, standing visual height ~1.48 units.
  */
 export function createDinoCharacter(mats: MaterialLibrary): DinoRig {
@@ -646,7 +644,7 @@ export function createDinoCharacter(mats: MaterialLibrary): DinoRig {
   const rightArm = buildArm(1);
 
   // =========================================================
-  // LEGS & STREETWEAR-TECH COLLECTIBLE SNEAKERS (matching 01-character-turnaround.png)
+  // LEGS & STREETWEAR-TECH COLLECTIBLE SNEAKERS
   // =========================================================
   const buildLeg = (side: -1 | 1) => {
     const hip = new THREE.Group();

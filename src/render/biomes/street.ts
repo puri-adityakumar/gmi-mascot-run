@@ -38,8 +38,7 @@ function createLanternGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * Builds one 24-unit sunlit Japanese neighborhood street chunk matching
- * assets/final/05-side-view-gameplay.png and assets/final/02-japanese-street.png.
+ * Builds one 24-unit sunlit Japanese neighborhood street chunk.
  */
 export function buildStreetChunk(
   mats: MaterialLibrary,
@@ -278,7 +277,7 @@ export function buildStreetChunk(
       g.add(post);
     }
 
-    // Detailed industrial white outdoor GPU chiller units visible behind fence (matching 05-side-view-gameplay.png!)
+    // Outdoor white GPU chiller units visible behind the fence
     for (const ux of [-1.75, 1.25]) {
       const chiller = new THREE.Mesh(track(new THREE.BoxGeometry(2.25, 1.85, 1.25)), mats.failoverArmor);
       chiller.position.set(ux, 2.2, -1.4);

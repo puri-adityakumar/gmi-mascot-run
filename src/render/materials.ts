@@ -185,7 +185,7 @@ export function createMaterialLibrary(
 
   const loader = new THREE.TextureLoader();
   loader.load(
-    '/assets/aistudio/emblem-white_9a00784a.png',
+    `${import.meta.env.BASE_URL}assets/gmi-emblem.png`,
     (loaded) => {
       configureTexture(loaded, maxAniso, true);
       trackTex(loaded);
@@ -195,16 +195,6 @@ export function createMaterialLibrary(
     undefined,
     () => {}
   );
-  loader.load(
-    '/assets/aistudio/emblem-black_bba6d805.png',
-    (loaded) => {
-      configureTexture(loaded, maxAniso, true);
-      trackTex(loaded);
-    },
-    undefined,
-    () => {}
-  );
-
   // Synthesize rich procedural PBR texture sets
   const boneMaps = trackSet(createIvoryBoneMaps(maxAniso));
   const twillMaps = trackSet(createCottonTwillMaps(maxAniso));
@@ -517,10 +507,11 @@ export function createMaterialLibrary(
       new THREE.MeshStandardMaterial({
         color: 0xffffff,
         map: boostTex,
-        roughness: 0.26,
-        metalness: 0.55,
-        emissive: 0x3e4c14,
-        emissiveIntensity: 0.48,
+        roughness: 0.32,
+        metalness: 0.38,
+        emissiveMap: boostTex,
+        emissive: 0xbacc46,
+        emissiveIntensity: 0.7,
       })
     ),
     shieldPickupShell: trackMat(
